@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Project Management System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>IT Project Management System</h1>
+        <nav>
+            <ul>
+                <li><a href="#" class="active" onclick="showSection('dashboard')">Dashboard</a></li>
+                <li><a href="#" onclick="showSection('projects')">Projects</a></li>
+                <li><a href="#" onclick="showSection('tasks')">Tasks</a></li>
+                <li><a href="#" onclick="showSection('resources')">Resources</a></li>
+                <li><a href="#" onclick="showSection('people')">People</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="dashboard" class="content-section">
+            <h2>Project Dashboard</h2>
+            <div class="stats-container">
+                <div class="stat-card">
+                    <h3>Active Projects</h3>
+                    <p id="active-projects-count">Loading...</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Budget</h3>
+                    <p id="total-budget">Loading...</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Tasks Completed</h3>
+                    <p id="tasks-completed">Loading...</p>
+                </div>
+            </div>
+            <div id="projects-chart" class="chart-container">
+                <canvas id="budgetChart"></canvas>
+            </div>
+        </section>
+
+        <section id="projects" class="content-section" style="display:none;">
+            <h2>Project Management</h2>
+            <button onclick="showProjectForm()">Add New Project</button>
+            
+            <div id="project-form" style="display:none;">
+                <h3>Add/Edit Project</h3>
+                <form id="projectForm">
+                    <input type="hidden" id="project_id">
+                    <div class="form-group">
+                        <label for="project_name">Project Name:</label>
+                        <input type="text" id="project_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="plan_start_date">Plan Start Date:</label>
+                        <input type="date" id="plan_start_date">
+                    </div>
+                    <div class="form-group">
+                        <label for="actual_start_date">Actual Start Date:</label>
+                        <input type="date" id="actual_start_date">
+                    </div>
+                    <div class="form-group">
+                        <label for="plan_budget">Plan Budget:</label>
+                        <input type="number" id="plan_budget" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="actual_budget">Actual Budget:</label>
+                        <input type="number" id="actual_budget" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="project_manager_id">Project Manager:</label>
+                        <select id="project_manager_id"></select>
+                    </div>
+                    <button type="button" onclick="saveProject()">Save Project</button>
+                    <button type="button" onclick="cancelProjectForm()">Cancel</button>
+                </form>
+            </div>
+            
+            <table id="projects-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Project Name</th>
+                        <th>Start Date</th>
+                        <th>Budget</th>
+                        <th>Manager</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="projects-list">
+                    <!-- Projects will be loaded here -->
+                </tbody>
+            </table>
+        </section>
+
+        <section id="tasks" class="content-section" style="display:none;">
+            <h2>Task Management</h2>
+            <div class="filter-section">
+                <label for="project-filter">Filter by Project:</label>
+                <select id="project-filter" onchange="loadTasks()"></select>
+            </div>
+            <button onclick="showTaskForm()">Add New Task</button>
+            
+            <div id="task-form" style="display:none;">
+                <h3>Add/Edit Task</h3>
+                <form id="taskForm">
+                    <input type="hidden" id="task_id">
+                    <div class="form-group">
+                        <label for="task_project_id">Project:</label>
+                        <select id="task_project_id" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="task_name">Task Name:</label>
+                        <input type="text" id="task_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="task_plan_start_date">Plan Start Date:</label>
+                        <input type="date" id="task_plan_start_date">
+                    </div>
+                    <div class="form-group">
+                        <label for="task_actual_start_date">Actual Start Date:</label>
+                        <input type="date" id="task_actual_start_date">
+                    </div>
+                    <div class="form-group">
+                        <label for="task_plan_budget">Plan Budget:</label>
+                        <input type="number" id="task_plan_budget" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="task_actual_budget">Actual Budget:</label>
+                        <input type="number" id="task_actual_budget" step="0.01">
+                    </div>
+                    <button type="button" onclick="saveTask()">Save Task</button>
+                    <button type="button" onclick="cancelTaskForm()">Cancel</button>
+                </form>
+            </div>
+            
+            <table id="tasks-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Task Name</th>
+                        <th>Project</th>
+                        <th>Start Date</th>
+                        <th>Budget</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tasks-list">
+                    <!-- Tasks will be loaded here -->
+                </tbody>
+            </table>
+        </section>
+
+        <section id="resources" class="content-section" style="display:none;">
+            <h2>Resource Management</h2>
+            <div class="filter-section">
+                <label for="task-filter">Filter by Task:</label>
+                <select id="task-filter" onchange="loadResources()"></select>
+            </div>
+            <button onclick="showResourceForm()">Add New Resource</button>
+            
+            <div id="resource-form" style="display:none;">
+                <h3>Add/Edit Resource</h3>
+                <form id="resourceForm">
+                    <input type="hidden" id="resource_id">
+                    <div class="form-group">
+                        <label for="resource_task_id">Task:</label>
+                        <select id="resource_task_id" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="resource_title">Resource Title:</label>
+                        <input type="text" id="resource_title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="quantity">Quantity:</label>
+                        <input type="number" id="quantity" min="1" value="1">
+                    </div>
+                    <button type="button" onclick="saveResource()">Save Resource</button>
+                    <button type="button" onclick="cancelResourceForm()">Cancel</button>
+                </form>
+            </div>
+            
+            <table id="resources-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Resource Title</th>
+                        <th>Task</th>
+                        <th>Project</th>
+                        <th>Quantity</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="resources-list">
+                    <!-- Resources will be loaded here -->
+                </tbody>
+            </table>
+        </section>
+
+        <section id="people" class="content-section" style="display:none;">
+            <h2>People Management</h2>
+            <button onclick="showPersonForm()">Add New Person</button>
+            
+            <div id="person-form" style="display:none;">
+                <h3>Add/Edit Person</h3>
+                <form id="personForm">
+                    <input type="hidden" id="person_id">
+                    <div class="form-group">
+                        <label for="person_name">Name:</label>
+                        <input type="text" id="person_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email:</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="address">Address:</label>
+                        <textarea id="address"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone:</label>
+                        <input type="tel" id="phone">
+                    </div>
+                    <button type="button" onclick="savePerson()">Save Person</button>
+                    <button type="button" onclick="cancelPersonForm()">Cancel</button>
+                </form>
+            </div>
+            
+            <table id="people-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="people-list">
+                    <!-- People will be loaded here -->
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
